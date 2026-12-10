@@ -29,7 +29,7 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         $fallback = $request->user()->isAdmin()
-            ? route('admin.dashboard', absolute: false)
+            ? route('admin.dashboard')
             : route('dashboard', absolute: false);
 
         return redirect()->intended($fallback);
