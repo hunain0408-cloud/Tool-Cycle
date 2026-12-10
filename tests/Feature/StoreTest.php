@@ -284,4 +284,37 @@ class StoreTest extends TestCase
         $this->post('/login', ['email' => $admin->email, 'password' => 'password'])
             ->assertRedirect('/admin');
     }
+
+    public function test_strict_login_separation_when_admin_domain_is_configured(): void
+    {
+        config(['toolcycle.admin_domain' => 'admin.toolcycle.store']);
+        $admin = $this->user('admin');
+        $customer = $this->user('customer');
+
+        // Admin cannot log in on the public storefront domain.
+        $this->post('http://toolcycle.store/login', ['email' => $admin->email, 'password' => 'password'])
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
+
+        // Customer cannot log in on the admin subdomain.
+        $this->post('http://admin.toolcycle.store/login', ['email' => $customer->email, 'password' => 'password'])
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
+
+        // Admin login screen on admin subdomain hides storefront chrome.
+        $this->get('http://admin.toolcycle.store/login')
+            ->assertOk()
+            ->assertSee('ToolCycle Admin Portal')
+            ->assertDontSee('ToolCycle Assistant');
+
+        // Customer succeeds on storefront; Admin succeeds on admin subdomain.
+        $this->post('http://toolcycle.store/login', ['email' => $customer->email, 'password' => 'password'])
+            ->assertRedirect('/dashboard');
+        $this->assertAuthenticatedAs($customer);
+        $this->post('http://toolcycle.store/logout');
+
+        $this->post('http://admin.toolcycle.store/login', ['email' => $admin->email, 'password' => 'password'])
+            ->assertRedirect();
+        $this->assertAuthenticatedAs($admin);
+    }
 }

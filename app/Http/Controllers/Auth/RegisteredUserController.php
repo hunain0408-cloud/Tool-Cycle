@@ -16,8 +16,13 @@ use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
 {
-    public function create(): View
+    public function create(Request $request): View|RedirectResponse
     {
+        $adminDomain = config('toolcycle.admin_domain');
+        if ($adminDomain && strcasecmp($request->getHost(), $adminDomain) === 0) {
+            return redirect()->away(rtrim((string) config('app.url'), '/').'/register');
+        }
+
         return view('auth.register');
     }
 

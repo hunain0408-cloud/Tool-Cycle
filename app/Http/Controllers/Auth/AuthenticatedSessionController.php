@@ -7,6 +7,7 @@ use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
@@ -14,9 +15,12 @@ class AuthenticatedSessionController extends Controller
     /**
      * Display the login view.
      */
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('auth.login');
+        $adminDomain = config('toolcycle.admin_domain');
+        $isAdminPortal = $adminDomain && strcasecmp($request->getHost(), $adminDomain) === 0;
+
+        return view($isAdminPortal ? 'auth.admin-login' : 'auth.login');
     }
 
     /**
@@ -25,6 +29,32 @@ class AuthenticatedSessionController extends Controller
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
+
+        $adminDomain = config('toolcycle.admin_domain');
+        if ($adminDomain) {
+            $onAdminDomain = strcasecmp($request->getHost(), $adminDomain) === 0;
+            $isAdmin = $request->user()->isAdmin();
+
+            if ($onAdminDomain && ! $isAdmin) {
+                Auth::guard('web')->logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                throw ValidationException::withMessages([
+                    'email' => 'This portal is for administrators only. Please sign in on the main store.',
+                ]);
+            }
+
+            if (! $onAdminDomain && $isAdmin) {
+                Auth::guard('web')->logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                throw ValidationException::withMessages([
+                    'email' => "Administrator accounts must sign in via the Admin Portal ({$adminDomain}).",
+                ]);
+            }
+        }
 
         $request->session()->regenerate();
 
