@@ -1,0 +1,14 @@
+[
+  {"title": "Cordless Drill 18V", "category": "power-tools", "condition": "like_new", "price": 9500, "quantity": 2, "owner": "store", "image": "cordless-drill.jpg", "featured": true},
+  {"title": "Digital Multimeter", "category": "electrical-tools", "condition": "like_new", "price": 8500, "quantity": 2, "owner": "store", "image": "bench-multimeter.jpg", "featured": false},
+  {"title": "Combination Spanner Set", "category": "hand-tools", "condition": "gently_used", "price": 3800, "quantity": 3, "owner": "store", "image": "spanner-set.jpg", "featured": true},
+  {"title": "Hex Key Set", "category": "hand-tools", "condition": "like_new", "price": 1200, "quantity": 5, "owner": "store", "image": "hex-keys.jpg", "featured": false},
+  {"title": "Measuring Tape", "category": "measuring-tools", "condition": "used", "price": 450, "quantity": 6, "owner": "store", "image": "measuring-tape.jpg", "featured": false},
+  {"title": "Garden Hand Tool Set", "category": "gardening-tools", "condition": "gently_used", "price": 2600, "quantity": 2, "owner": "store", "image": "garden-hand-tools.jpg", "featured": true},
+  {"title": "Adjustable Plumbing Pliers", "category": "plumbing-tools", "condition": "gently_used", "price": 1900, "quantity": 4, "owner": "shop", "image": "plumbing-pliers.jpg", "featured": false},
+  {"title": "Electronics Pliers Set", "category": "electrical-tools", "condition": "like_new", "price": 5500, "quantity": 2, "owner": "shop", "image": "electronics-pliers.jpg", "featured": false},
+  {"title": "Screwdriver with Bits", "category": "carpentry-tools", "condition": "gently_used", "price": 900, "quantity": 8, "owner": "shop", "image": "screwdriver.jpg", "featured": false},
+  {"title": "Garden Spade", "category": "gardening-tools", "condition": "used", "price": 900, "quantity": 1, "owner": "customer", "image": "garden-spade.jpg", "featured": false},
+  {"title": "Workshop Tool Bundle", "category": "workshop-tools", "condition": "used", "price": 2200, "quantity": 1, "owner": "customer", "image": "workshop-bundle.jpg", "featured": false},
+  {"title": "Fencing Pliers", "category": "hand-tools", "condition": "used", "price": 650, "quantity": 1, "owner": "customer", "approval_status": "pending", "image": "fencing-pliers.jpg", "featured": false}
+]
