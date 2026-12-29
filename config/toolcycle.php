@@ -4,6 +4,9 @@ return [
     // Host name of the admin panel, e.g. admin.example.com. When empty, the panel is at /admin.
     'admin_domain' => env('ADMIN_DOMAIN'),
 
+    // When true, an administrator also enters a code from their email to log in.
+    'admin_two_factor' => env('ADMIN_TWO_FACTOR', false),
+
     // Accounts and sample data created by the database seeder.
     'admin_email' => env('ADMIN_EMAIL', 'admin@toolcycle.test'),
     'seed_password' => env('SEED_PASSWORD'),

@@ -14,6 +14,8 @@ class ProfileUpdateRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', new NotTemporaryEmail, Rule::unique(User::class)->ignore($this->user()->id)],
+            // The email controls the account, so changing it needs the password.
+            'current_password' => $this->input('email') === $this->user()->email ? ['nullable'] : ['required', 'current_password'],
             'phone' => ['nullable', 'string', 'max:20'],
         ];
     }

@@ -46,12 +46,20 @@ class OrderController extends Controller
             'city' => ['required', Rule::in(config('toolcycle.cities'))],
             'address' => ['required', 'string', 'max:255'],
             'notes' => ['nullable', 'string', 'max:1000'],
+            'checkout_token' => ['nullable', 'uuid'],
         ], ['phone.regex' => 'Enter a Pakistani mobile number, for example 03001234567.']);
         $user = $request->user();
 
         // All or nothing: the order is saved and the stock reduced together.
         $order = DB::transaction(function () use ($user, $data) {
-            $items = $user->cartItems()->get();
+            // Only one checkout per customer runs at a time, so a double click cannot order twice.
+            User::whereKey($user->id)->lockForUpdate()->first();
+            $items = $user->cartItems()->lockForUpdate()->get();
+            $token = $data['checkout_token'] ?? null;
+            if ($items->isEmpty() && $token && $placed = $user->orders()->where('checkout_token', $token)->first()) {
+                return $placed;
+            }
+
             $products = Product::whereKey($items->pluck('product_id'))->lockForUpdate()->get()->keyBy('id');
 
             if ($items->isEmpty()) {
@@ -70,6 +78,7 @@ class OrderController extends Controller
             $order->forceFill([
                 'order_number' => 'TC-'.Str::upper(Str::random(8)),
                 'user_id' => $user->id,
+                'checkout_token' => $token,
                 'status' => 'pending',
                 'total' => $items->sum(fn ($item) => $products[$item->product_id]->price * $item->quantity),
             ])->save();
@@ -83,6 +92,10 @@ class OrderController extends Controller
 
             return $order;
         });
+
+        if (! $order->wasRecentlyCreated) {
+            return redirect()->route('orders.show', $order);
+        }
 
         $amount = 'Rs. '.number_format($order->total);
         $user->notify(new SiteNotification('Order received', "We received your order {$order->order_number} for {$amount}. We will confirm it soon.", route('orders.show', $order)));

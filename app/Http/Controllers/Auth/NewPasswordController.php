@@ -8,6 +8,7 @@ use App\Support\OtpCode;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
@@ -47,7 +48,7 @@ class NewPasswordController extends Controller
                 : redirect()->route('login')->with('status', __($status));
         }
 
-        return back()->withInput($request->only('email'))->withErrors(['email' => __($status)]);
+        return back()->withInput($request->only('email'))->withErrors(['email' => 'This reset request is invalid or has expired. Please request a new one.']);
     }
 
     /**
@@ -83,12 +84,12 @@ class NewPasswordController extends Controller
                 : redirect()->route('login')->with('status', __($status));
         }
 
-        return back()->withInput($request->only('email'))->withErrors(['email' => __($status)]);
+        return back()->withInput($request->only('email'))->withErrors(['email' => 'This reset request is invalid or has expired. Please request a new one.']);
     }
 
     private function applyReset(array $credentials, string $newPassword): string
     {
-        return Password::reset(
+        $status = Password::reset(
             $credentials,
             function (User $user) use ($newPassword) {
                 $user->forceFill([
@@ -99,5 +100,12 @@ class NewPasswordController extends Controller
                 event(new PasswordReset($user));
             }
         );
+
+        // Other devices are logged out by the changed password. A logged-in user stays logged in here.
+        if ($current = Auth::user()) {
+            Auth::setUser($current->fresh());
+        }
+
+        return $status;
     }
 }

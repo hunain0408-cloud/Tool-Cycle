@@ -86,6 +86,7 @@
                 @endif
             </div>
 
+            <div id="chatError" class="alert alert-danger small py-2 mb-0 rounded-0 d-none" role="alert"></div>
             <form id="chatForm" method="POST" action="{{ route('chats.store', $conversation) }}" class="border-top p-2 d-flex gap-2 bg-white">
                 @csrf
                 <input id="chatBodyInput" name="body" class="form-control" maxlength="1000" placeholder="Write a message..." aria-label="Message" required>
@@ -144,16 +145,30 @@
         }
     };
 
+    const chatError = document.getElementById('chatError');
+    const showChatError = (text) => {
+        chatError.textContent = text;
+        chatError.classList.toggle('d-none', !text);
+    };
+
+    // Returns true when the message was saved.
     const sendChatBody = async (url, text) => {
+        showChatError('');
         const res = await fetch(url, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content },
             body: JSON.stringify({ body: text }),
-        });
-        if (!res.ok) return;
+        }).catch(() => null);
+        if (!res?.ok) {
+            showChatError(res?.status === 429
+                ? 'You are sending messages too quickly. Please wait a minute.'
+                : 'Your message was not sent. Please check your connection and try again.');
+            return false;
+        }
         const data = await res.json();
         if (data.message) appendChatMessage(data.message);
         if (data.product_status) syncChatStatus(data.product_status, data.product_status_label);
+        return true;
     };
 
     chatForm?.addEventListener('submit', async (event) => {
@@ -161,7 +176,8 @@
         const text = chatInput.value.trim();
         if (!text) return;
         chatInput.value = '';
-        await sendChatBody(chatForm.action, text);
+        const sent = await sendChatBody(chatForm.action, text);
+        if (!sent && !chatInput.value) chatInput.value = text; // keep the typed message
         chatInput.focus();
     });
 

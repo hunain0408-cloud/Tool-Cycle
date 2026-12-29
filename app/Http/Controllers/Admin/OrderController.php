@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\Product;
 use App\Notifications\SiteNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -33,12 +34,13 @@ class OrderController extends Controller
 
             // A rejected or cancelled order gives its stock back.
             if (in_array($status, ['rejected', 'cancelled'])) {
-                foreach ($order->items()->with('product')->get() as $item) {
-                    $item->product->quantity += $item->quantity;
-                    if ($item->product->status === 'out_of_stock') {
-                        $item->product->status = 'available';
+                foreach ($order->items as $item) {
+                    $product = Product::withTrashed()->whereKey($item->product_id)->lockForUpdate()->firstOrFail();
+                    $product->quantity += $item->quantity;
+                    if ($product->status === 'out_of_stock') {
+                        $product->status = 'available';
                     }
-                    $item->product->save();
+                    $product->save();
                 }
             }
         });

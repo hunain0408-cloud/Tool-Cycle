@@ -1,0 +1,5 @@
+@extends('errors.page')
+@section('code', '404')
+@section('title', 'Page not found')
+@section('icon', 'search')
+@section('message', 'This page does not exist, or the tool is no longer listed.')

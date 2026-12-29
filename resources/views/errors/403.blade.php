@@ -1,0 +1,5 @@
+@extends('errors.page')
+@section('code', '403')
+@section('title', 'Access not allowed')
+@section('icon', 'lock')
+@section('message', 'You do not have permission to open this page.')

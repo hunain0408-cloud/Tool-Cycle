@@ -56,6 +56,13 @@ class AuthenticatedSessionController extends Controller
             }
         }
 
+        if ($request->user()->isAdmin() && config('toolcycle.admin_two_factor')) {
+            $admin = $request->user();
+            Auth::guard('web')->logout();
+
+            return TwoFactorController::begin($request, $admin);
+        }
+
         $request->session()->regenerate();
 
         $fallback = $request->user()->isAdmin()

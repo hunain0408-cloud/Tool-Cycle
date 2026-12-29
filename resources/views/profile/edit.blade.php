@@ -8,6 +8,7 @@
             <h2 class="h5">Details</h2>
             <x-field name="name" label="Name" :value="$user->name" required />
             <x-field name="email" label="Email" type="email" :value="$user->email" required help="You must verify a new email again." />
+            <x-field id="profile_password" name="current_password" label="Current password (only needed to change your email)" type="password" />
             <x-field name="phone" label="Phone" :value="$user->phone" />
             <button class="btn btn-accent">Save</button>
         </form></div>

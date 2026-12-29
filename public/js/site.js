@@ -49,6 +49,14 @@ document.querySelectorAll('[data-password-rules]').forEach((list) => {
     update();
 });
 
+// Forms that must not be sent twice, such as checkout.
+document.querySelectorAll('form[data-submit-once]').forEach((form) => {
+    const button = form.querySelector('button:not([type="button"])');
+    form.addEventListener('submit', () => { button.disabled = true; });
+    // The browser's back button can restore the page with the button still disabled.
+    window.addEventListener('pageshow', () => { button.disabled = false; });
+});
+
 // Home page: Our Store / Sellers / Your Products tabs and chip filters.
 document.querySelectorAll('[data-tab]').forEach((tab) => tab.addEventListener('click', () => {
     document.querySelectorAll('[data-tab]').forEach((other) => {
@@ -298,6 +306,7 @@ const addAssistantProduct = (parent, product) => {
         img.src = product.image;
         img.alt = product.title;
         img.className = 'assistant-thumb';
+        img.loading = 'lazy';
         card.append(img);
     } else {
         const icon = document.createElement('span');

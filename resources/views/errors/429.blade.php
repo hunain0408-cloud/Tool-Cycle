@@ -1,0 +1,5 @@
+@extends('errors.page')
+@section('code', '429')
+@section('title', 'Too many requests')
+@section('icon', 'hourglass-split')
+@section('message', 'You did this too many times. Please wait a minute and try again.')

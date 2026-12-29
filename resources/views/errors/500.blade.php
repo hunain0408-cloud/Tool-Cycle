@@ -1,0 +1,5 @@
+@extends('errors.page')
+@section('code', '500')
+@section('title', 'Something went wrong')
+@section('icon', 'exclamation-triangle')
+@section('message', 'The problem is on our side and has been recorded. Please try again shortly.')

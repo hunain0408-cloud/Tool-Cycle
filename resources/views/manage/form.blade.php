@@ -8,7 +8,7 @@
         @if ($product->exists) @method('PUT') @endif
         <h1 class="h3">{{ $product->exists ? 'Edit product' : 'Add product' }}</h1>
         @if (auth()->user()->isCustomer())
-            <div class="note mb-3"><i class="bi bi-hourglass-split text-accent"></i> Customer listings are reviewed by our team before they go live.</div>
+            <div class="note mb-3"><i class="bi bi-hourglass-split text-accent"></i> Customer listings are reviewed by our team before they go live. Changing the title, description, category, condition, WhatsApp number or photos needs a new review.</div>
         @endif
         <x-field name="title" label="Title" :value="$product->title" required />
         <div class="row">
@@ -48,7 +48,7 @@
             <div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="is_featured" value="1" id="is_featured" @checked(old('is_featured', $product->is_featured))><label class="form-check-label" for="is_featured">Featured on the home page</label></div>
         @endif
         @foreach ($product->images as $image)
-            <div class="form-check"><input class="form-check-input" type="checkbox" name="remove_images[]" value="{{ $image->id }}" id="image{{ $image->id }}"><label class="form-check-label" for="image{{ $image->id }}"><img src="{{ $image->url() }}" alt="" height="60"> Remove</label></div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" name="remove_images[]" value="{{ $image->id }}" id="image{{ $image->id }}"><label class="form-check-label" for="image{{ $image->id }}"><img src="{{ $image->url() }}" alt="" height="60" loading="lazy"> Remove</label></div>
         @endforeach
         <div class="mb-3">
             <label class="form-label" for="images">Photos (up to 5, 4 MB each)</label>

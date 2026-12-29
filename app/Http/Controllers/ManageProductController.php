@@ -6,7 +6,9 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
 use App\Notifications\SiteNotification;
+use App\Support\PhotoStore;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -53,19 +55,16 @@ class ManageProductController extends Controller
         $user = $request->user();
         $data = $this->validated($request, $user);
 
+        $photos = $this->savePhotos($request);
         $product = new Product($data);
         $product->seller_id = $user->isAdmin() ? null : $user->id; // null means Our Store
         $product->is_featured = $user->isAdmin() && $request->boolean('is_featured');
         $product->approval_status = $user->isCustomer() ? 'pending' : 'approved';
         $product->save();
-        $this->saveImages($request, $product);
+        $this->attachPhotos($product, $photos);
 
         if ($user->isCustomer()) {
-            Notification::send(User::where('role', 'admin')->get(), new SiteNotification(
-                'Customer tool pending approval',
-                "{$user->name} submitted \"{$product->title}\" for approval.",
-                route('manage.products.index', ['approval' => 'pending']),
-            ));
+            $this->askForApproval($user, $product);
 
             return redirect()->route('manage.products.index')->with('success', 'Product submitted! It will go live once approved by our team.');
         }
@@ -99,13 +98,18 @@ class ManageProductController extends Controller
             throw ValidationException::withMessages(['images' => 'A product can have at most '.self::MAX_IMAGES.' images.']);
         }
 
+        $photos = $this->savePhotos($request);
         $product->fill($data);
         if ($user->isAdmin()) {
             $product->is_featured = $request->boolean('is_featured');
         }
-        if ($user->isCustomer() && $product->approval_status === 'rejected') {
-            $product->approval_status = 'pending';
-            $product->approval_note = null;
+        // Customers need a new approval when the content changes. Price, stock and city may change freely.
+        $contentChanged = $photos !== [] || $removing->isNotEmpty()
+            || $product->isDirty(['title', 'description', 'category_id', 'condition', 'contact_whatsapp']);
+        $needsApproval = $user->isCustomer()
+            && ($product->approval_status === 'rejected' || ($product->approval_status === 'approved' && $contentChanged));
+        if ($needsApproval) {
+            $product->forceFill(['approval_status' => 'pending', 'approval_note' => null, 'approved_at' => null]);
         }
         $product->save();
 
@@ -114,7 +118,13 @@ class ManageProductController extends Controller
             $image->delete();
         }
 
-        $this->saveImages($request, $product);
+        $this->attachPhotos($product, $photos);
+
+        if ($needsApproval) {
+            $this->askForApproval($user, $product);
+
+            return redirect()->route('manage.products.index')->with('success', 'Product updated. It will be live again once our team approves the changes.');
+        }
 
         return redirect()->route('manage.products.index')->with('success', 'Product updated.');
     }
@@ -137,9 +147,15 @@ class ManageProductController extends Controller
     {
         $this->authorizeProduct($request, $product);
 
-        if ($product->quantity > 0) {
-            $product->update(['quantity' => $product->quantity - 1]);
-        }
+        // The row is locked while it changes, so a sale at the same moment is not lost.
+        $product = DB::transaction(function () use ($product) {
+            $locked = Product::whereKey($product->id)->lockForUpdate()->firstOrFail();
+            if ($locked->quantity > 0) {
+                $locked->update(['quantity' => $locked->quantity - 1]);
+            }
+
+            return $locked;
+        });
 
         return back()->with('success', "Stock updated. {$product->quantity} left.");
     }
@@ -200,12 +216,26 @@ class ManageProductController extends Controller
         return $data;
     }
 
-    private function saveImages(Request $request, Product $product): void
+    private function askForApproval(User $customer, Product $product): void
+    {
+        Notification::send(User::where('role', 'admin')->get(), new SiteNotification(
+            'Customer tool pending approval',
+            "{$customer->name} submitted \"{$product->title}\" for approval.",
+            route('manage.products.index', ['approval' => 'pending']),
+        ));
+    }
+
+    // Photos are converted before the product is saved, so an unreadable photo stops the whole form.
+    private function savePhotos(Request $request): array
+    {
+        return array_map(fn ($file) => PhotoStore::save($file, 'products'), $request->file('images', []));
+    }
+
+    private function attachPhotos(Product $product, array $paths): void
     {
         $next = (int) $product->images()->max('sort_order') + 1;
-
-        foreach ($request->file('images', []) as $file) {
-            $product->images()->create(['path' => $file->store('products', 'public'), 'sort_order' => $next++]);
+        foreach ($paths as $path) {
+            $product->images()->create(['path' => $path, 'sort_order' => $next++]);
         }
     }
 }

@@ -12,7 +12,7 @@
                 <div id="gallery" class="carousel slide carousel-dark">
                     <div class="carousel-inner">
                         @foreach ($product->images as $image)
-                            <div class="carousel-item {{ $loop->first ? 'active' : '' }}"><img src="{{ $image->url() }}" alt="{{ $product->title }}" class="product-photo large"></div>
+                            <div class="carousel-item {{ $loop->first ? 'active' : '' }}"><img src="{{ $image->url() }}" alt="{{ $product->title }}" class="product-photo large" loading="{{ $loop->first ? 'eager' : 'lazy' }}"></div>
                         @endforeach
                     </div>
                     <button class="carousel-control-prev" data-bs-target="#gallery" data-bs-slide="prev" aria-label="Previous"><span class="carousel-control-prev-icon"></span></button>

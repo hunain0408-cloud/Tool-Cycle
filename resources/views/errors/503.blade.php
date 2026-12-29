@@ -1,0 +1,5 @@
+@extends('errors.page')
+@section('code', '503')
+@section('title', 'We will be back soon')
+@section('icon', 'tools')
+@section('message', 'ToolCycle is being updated. Please try again in a few minutes.')

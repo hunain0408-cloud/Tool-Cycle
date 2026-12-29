@@ -100,8 +100,10 @@ class MarketplaceTest extends TestCase
         $this->get('/dashboard')->assertSee('Confirmation Pending');
         $this->get('/manage/products')->assertRedirect('/dashboard');
 
+        $this->post('/logout'); // one session belongs to one account
         $this->actingAs($admin)->patch("/admin/sellers/{$seller->id}/review", ['status' => 'approved']);
         Notification::assertSentTo($seller, SiteNotification::class);
+        $this->post('/logout');
         $this->actingAs($seller->fresh())->get('/manage/products')->assertOk();
     }
 

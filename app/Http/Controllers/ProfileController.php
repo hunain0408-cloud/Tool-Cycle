@@ -14,7 +14,7 @@ class ProfileController extends Controller
 
     public function update(ProfileUpdateRequest $request)
     {
-        $user = $request->user()->fill($request->validated());
+        $user = $request->user()->fill($request->safe()->except('current_password'));
         $emailChanged = $user->isDirty('email');
 
         if ($emailChanged) {

@@ -44,8 +44,8 @@ Route::get('/', [ShopController::class, 'home'])->name('home');
 Route::get('shop', [ShopController::class, 'index'])->name('shop');
 Route::get('products/{product}', [ShopController::class, 'show'])->name('products.show');
 Route::get('contact', [TicketController::class, 'create'])->name('contact');
-Route::post('contact', [TicketController::class, 'store'])->middleware('throttle:5,1')->name('contact.store');
-Route::post('assistant', AssistantController::class)->middleware('throttle:20,1')->name('assistant');
+Route::post('contact', [TicketController::class, 'store'])->middleware('throttle:contact')->name('contact.store');
+Route::post('assistant', AssistantController::class)->middleware('throttle:assistant')->name('assistant');
 Route::post('whats-new/dismiss', [WhatsNewController::class, 'dismiss'])->name('whats-new.dismiss');
 foreach (['about', 'faq', 'privacy', 'terms', 'credits'] as $page) {
     Route::view($page, 'pages.'.$page)->name($page);
@@ -67,19 +67,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::patch('cart/{item}', [CartController::class, 'update'])->name('cart.update');
     Route::delete('cart/{item}', [CartController::class, 'destroy'])->name('cart.destroy');
     Route::get('checkout', [OrderController::class, 'create'])->name('checkout');
-    Route::post('checkout', [OrderController::class, 'store'])->name('checkout.store');
+    Route::post('checkout', [OrderController::class, 'store'])->middleware('throttle:checkout')->name('checkout.store');
     Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
 
     Route::get('chats', [ConversationController::class, 'index'])->name('chats.index');
-    Route::post('products/{product}/chat', [ConversationController::class, 'start'])->name('chats.start');
+    Route::post('products/{product}/chat', [ConversationController::class, 'start'])->middleware('throttle:chat')->name('chats.start');
     Route::get('chats/{conversation}', [ConversationController::class, 'show'])->name('chats.show');
     Route::get('chats/{conversation}/messages', [ConversationController::class, 'messages'])->name('chats.messages');
-    Route::post('chats/{conversation}/messages', [ConversationController::class, 'store'])->name('chats.store');
+    Route::post('chats/{conversation}/messages', [ConversationController::class, 'store'])->middleware('throttle:chat')->name('chats.store');
     Route::patch('chats/{conversation}/mark-sold', [ConversationController::class, 'markSold'])->name('chats.mark-sold');
 
     Route::middleware('can.list')->prefix('manage')->name('manage.')->group(function () {
-        Route::resource('products', ManageProductController::class)->except('show');
+        Route::resource('products', ManageProductController::class)->except('show')
+            ->middlewareFor(['store', 'update'], 'throttle:listing');
         Route::patch('products/{product}/status', [ManageProductController::class, 'status'])->name('products.status');
         Route::patch('products/{product}/sold-one', [ManageProductController::class, 'soldOne'])->name('products.sold-one');
     });
@@ -88,7 +89,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 // The profile works without verification, so that a mistyped email can be corrected.
 Route::middleware('auth')->group(function () {
     Route::get('profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::patch('profile', [ProfileController::class, 'update'])->middleware('throttle:password')->name('profile.update');
 });
 
 require __DIR__.'/auth.php';

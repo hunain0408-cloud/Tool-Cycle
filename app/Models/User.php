@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\UserFactory;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -35,6 +36,12 @@ class User extends Authenticatable implements MustVerifyEmail
     protected function email(): Attribute
     {
         return Attribute::set(fn (string $value) => Str::lower($value));
+    }
+
+    // Sent after the page has loaded, so registration does not wait for the email server.
+    public function sendEmailVerificationNotification(): void
+    {
+        defer(fn () => $this->notify(new VerifyEmail));
     }
 
     public function sellerProfile()

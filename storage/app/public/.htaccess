@@ -1,0 +1,9 @@
+# Uploaded files are photos only. Never run or serve a script from this folder.
+<FilesMatch "(?i)\.(php\d*|phtml|phar|cgi|pl|py|sh|htaccess)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule \.(php\d*|phtml|phar|cgi|pl|py|sh)$ - [F,NC]
+</IfModule>

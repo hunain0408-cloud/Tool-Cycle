@@ -14,7 +14,7 @@ class ConversationController extends Controller
         $user = $request->user();
 
         $conversations = Conversation::where(fn ($q) => $q->where('buyer_id', $user->id)->orWhere('seller_id', $user->id))
-            ->with(['product.images', 'buyer', 'seller.sellerProfile', 'latestMessage'])
+            ->with(['product.images', 'buyer.sellerProfile', 'seller.sellerProfile', 'latestMessage'])
             ->withCount(['messages as unread_count' => fn ($q) => $q->where('sender_id', '!=', $user->id)->whereNull('read_at')])
             ->latest('updated_at')
             ->paginate(20);

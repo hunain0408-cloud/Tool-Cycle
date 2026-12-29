@@ -5,8 +5,9 @@
     <h1 class="h3 mb-3">Checkout</h1>
     @error('cart')<div class="alert alert-danger">{{ $message }}</div>@enderror
     <div class="row g-4">
-        <div class="col-lg-7"><form method="POST" action="{{ route('checkout.store') }}" class="card card-body">
+        <div class="col-lg-7"><form method="POST" action="{{ route('checkout.store') }}" class="card card-body" data-submit-once>
             @csrf
+            <input type="hidden" name="checkout_token" value="{{ old('checkout_token', Str::uuid()) }}">
             <x-field name="name" label="Full name" :value="auth()->user()->name" required />
             <x-field name="phone" label="Mobile number" :value="auth()->user()->phone" placeholder="03001234567" required />
             <x-choice name="city" label="City" :options="array_combine(config('toolcycle.cities'), config('toolcycle.cities'))" required />

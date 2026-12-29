@@ -1,0 +1,5 @@
+@extends('errors.page')
+@section('code', '419')
+@section('title', 'This page has expired')
+@section('icon', 'clock-history')
+@section('message', 'Please go back, refresh the page and try again.')
