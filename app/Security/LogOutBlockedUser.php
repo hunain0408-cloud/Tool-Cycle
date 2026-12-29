@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Middleware;
+namespace App\Security;
 
 use Closure;
 use Illuminate\Http\Request;

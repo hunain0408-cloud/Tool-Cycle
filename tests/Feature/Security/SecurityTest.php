@@ -1,13 +1,13 @@
 <?php
 
-namespace Tests\Feature;
+namespace Tests\Feature\Security;
 
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
 use App\Notifications\SiteNotification;
-use App\Support\OtpCode;
-use App\Support\PhotoStore;
+use App\Security\OtpCode;
+use App\Security\PhotoStore;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;

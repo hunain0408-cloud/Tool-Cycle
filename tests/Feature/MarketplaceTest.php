@@ -6,9 +6,11 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\User;
 use App\Notifications\SiteNotification;
+use App\Security\OtpCode;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
@@ -249,7 +251,7 @@ class MarketplaceTest extends TestCase
             ->assertSessionHasErrors(['email' => 'This user already exists.']);
 
         $user = User::where('email', 'ali@example.com')->firstOrFail();
-        $code = \App\Support\OtpCode::issue('verify', (string) $user->id);
+        $code = OtpCode::issue('verify', (string) $user->id);
         $this->actingAs($user)->post('/verify-email/code', ['code' => '000000'])->assertSessionHasErrors('code');
         $this->actingAs($user)->post('/verify-email/code', ['code' => $code])->assertRedirect('/dashboard?verified=1');
         $this->assertTrue($user->fresh()->hasVerifiedEmail());
@@ -257,14 +259,14 @@ class MarketplaceTest extends TestCase
         // Logged-in user can open forgot-password from profile and reset via 6-digit code.
         $this->get('/forgot-password')->assertOk();
         $this->post('/forgot-password', ['email' => $user->email])->assertSessionHas('status');
-        $resetCode = \App\Support\OtpCode::issue('reset', $user->email);
+        $resetCode = OtpCode::issue('reset', $user->email);
         $this->post('/reset-password/code', [
             'email' => $user->email,
             'code' => $resetCode,
             'password' => 'NewPass#12',
             'password_confirmation' => 'NewPass#12',
         ])->assertRedirect('/profile');
-        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('NewPass#12', $user->fresh()->password));
+        $this->assertTrue(Hash::check('NewPass#12', $user->fresh()->password));
     }
 
     public function test_contact_page_renders_when_customer_has_listings(): void

@@ -4,21 +4,19 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Notifications\SiteNotification;
-use App\Support\OtpCode;
+use App\Security\OtpCode;
+use App\Security\RateLimits;
 use App\Support\WhatsNew;
 use Illuminate\Auth\Events\Verified;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
-use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Http\Request;
 use Illuminate\Mail\Markdown;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -35,11 +33,7 @@ class AppServiceProvider extends ServiceProvider
         // Tests fail when a page loads related records one by one (the N+1 problem).
         Model::preventLazyLoading($this->app->runningUnitTests());
 
-        // Requests allowed per minute, counted separately for each user, or for each IP address of a guest.
-        $limits = ['register' => 10, 'password-email' => 5, 'code' => 6, 'password' => 10, 'checkout' => 6, 'chat' => 30, 'listing' => 15, 'contact' => 5, 'assistant' => 20];
-        foreach ($limits as $name => $perMinute) {
-            RateLimiter::for($name, fn (Request $request) => Limit::perMinute($perMinute)->by($request->user()?->id ?: $request->ip()));
-        }
+        RateLimits::register();
 
         Password::defaults(fn () => Password::min(8)->max(16)->mixedCase()->numbers()->symbols());
 

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Rules;
+namespace App\Security;
 
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;

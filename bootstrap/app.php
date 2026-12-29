@@ -1,10 +1,10 @@
 <?php
 
-use App\Http\Middleware\EnsureAdmin;
-use App\Http\Middleware\EnsureCanList;
-use App\Http\Middleware\LogOutBlockedUser;
-use App\Http\Middleware\LowercaseEmail;
-use App\Http\Middleware\SecurityHeaders;
+use App\Security\EnsureAdmin;
+use App\Security\EnsureCanList;
+use App\Security\LogOutBlockedUser;
+use App\Security\LowercaseEmail;
+use App\Security\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;

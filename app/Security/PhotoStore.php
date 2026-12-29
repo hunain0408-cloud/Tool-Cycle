@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Support;
+namespace App\Security;
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
